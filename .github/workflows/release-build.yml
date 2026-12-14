@@ -139,6 +139,15 @@ jobs:
           args: --target ${{ matrix.target }}
           # The parallel builds would race on one latest.json; `updater-manifest` writes it once.
           uploadUpdaterJson: false
+      - name: Unsigned build config
+        if: steps.signing.outputs.updater != 'true'
+        shell: bash
+        run: |
+          # The updater's public key is in the app config, so without its private key Tauri
+          # builds the bundles, then fails signing the updater artifacts. A build that cannot
+          # be signed (a fork, an unconfigured repo) leaves them out. Written here rather than
+          # committed: the build checks out the tag, which may predate the file.
+          printf '%s\n' '{"bundle":{"createUpdaterArtifacts":false}}' > src-tauri/tauri.unsigned.conf.json
       - name: Build (unsigned)
         if: steps.signing.outputs.updater != 'true'
         uses: tauri-apps/tauri-action@84b9d35b5fc46c1e45415bdb6144030364f7ebc5 # v0.6.2
@@ -147,9 +156,6 @@ jobs:
         with:
           releaseId: ${{ inputs.release_id }}
           tagName: ${{ env.TAG }}
-          # The updater's public key is in the app config, so without the private key Tauri
-          # compiles and bundles, then fails signing the updater artifacts. Leave them out
-          # of builds that cannot be signed (forks, unconfigured repos).
           args: --target ${{ matrix.target }} --config src-tauri/tauri.unsigned.conf.json
           uploadUpdaterJson: false
       # tauri-action notarizes the .app but not the DMG around it; notarize and
