@@ -6,6 +6,7 @@ import { followLaunchBuild } from "@/workbench/contributions";
 import type { RunConfigTypeContribution } from "@/workbench/contributions";
 import { updatePolicyDefaults, updatePolicyFields } from "./updatePolicies";
 import { runUpdateBuild, updateBuildError } from "./buildUpdate";
+import { vmOptionsCompletion } from "./vmOptionsCompletion";
 
 const validatePort = (value: string) =>
   /^\d+$/.test(value) && Number(value) > 0 && Number(value) <= 65535 ? null : "Port must be between 1 and 65535";
@@ -100,7 +101,14 @@ export const tomcatType: RunConfigTypeContribution = {
       placeholder: "Project JDK",
       hint: "Java installation directory; empty uses the project JDK",
     },
-    { key: "vmOptions", label: "VM options", control: "textarea", rows: 2, mono: true },
+    {
+      key: "vmOptions",
+      label: "VM options",
+      control: "textarea",
+      rows: 2,
+      mono: true,
+      complete: vmOptionsCompletion,
+    },
     {
       key: "httpPort",
       label: "HTTP port",

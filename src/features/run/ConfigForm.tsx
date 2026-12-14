@@ -929,6 +929,7 @@ function TypeField({
         placeholder={field.placeholder}
         rows={field.rows}
         commandLine={field.control === "arguments"}
+        complete={field.complete}
         invalid={invalid}
         onChange={onChange}
       />

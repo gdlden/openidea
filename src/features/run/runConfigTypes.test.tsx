@@ -3,7 +3,7 @@ import { useBuildPresentation } from "@/platform/projectPresentation";
 import { useProject } from "@/platform/project";
 import { usePlatform } from "@/platform/platformInfo";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { registerActions } from "@/platform/actions";
 import { setContext } from "@/platform/context";
 import type { RunConfig } from "@/platform/ipc";
@@ -123,6 +123,16 @@ describe("configuration types", () => {
     expect(screen.getByLabelText("Environment variables")).toHaveValue("MODE=test");
     fireEvent.change(screen.getByLabelText("Path to JAR"), { target: { value: "new.jar" } });
     expect(change.mock.calls.at(-1)?.[0]).toMatchObject({ args: ["-Xmx1g", "-jar", "new.jar", "hello"] });
+  });
+
+  it("offers Spring Boot properties while a VM option is typed", async () => {
+    const type = typeFor("spring-boot")!;
+    const config = newConfigOfType(type, []);
+    render(<ConfigForm config={config} all={[]} type={type} errors={{}} onChange={vi.fn()} modifyRequest={0} />);
+    const field = screen.getByLabelText("VM options");
+    fireEvent.change(field, { target: { value: "-Dspring.", selectionStart: 9 } });
+    const list = await screen.findByRole("listbox", { name: "VM option completions" });
+    expect(within(list).getByText("-Dspring.application.name=")).toBeTruthy();
   });
 
   it("inserts a path macro at the caret of the working directory (#4755)", () => {

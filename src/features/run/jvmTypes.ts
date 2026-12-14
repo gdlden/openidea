@@ -14,6 +14,7 @@ import { formatArgs, parseArgs } from "./configs";
 import { commandName } from "./commandName";
 import { isGradleTestTask } from "./gradleModuleTests";
 import { updatePolicyDefaults, updatePolicyFields } from "./updatePolicies";
+import { vmOptionsCompletion } from "./vmOptionsCompletion";
 
 /** Whether this window's commands run on Windows: the remote server's OS in a remote window, else the desktop's. */
 export const isWindows = () => hostOs() === "windows";
@@ -32,6 +33,7 @@ export const vmOptionsField = (hint?: string, visible?: RunConfigTypeField["visi
   rows: 2,
   mono: true,
   placeholder: VM_OPTIONS_PLACEHOLDER,
+  complete: vmOptionsCompletion,
   ...(hint ? { hint } : {}),
   ...(visible ? { visible } : {}),
 });

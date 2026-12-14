@@ -65,6 +65,45 @@ test("expands VM options beside the field and returns edited text to the configu
   await expect(field).toHaveValue(original + "\n-Ddemo.mode=local");
 });
 
+test("VM options offer JVM flags and Spring Boot properties at the caret", async ({ workbench: page }) => {
+  await page.evaluate(async () => {
+    const path = "/src/features/run/store.ts";
+    const { useRun } = await import(/* @vite-ignore */ path);
+    useRun.setState({
+      configs: [
+        {
+          id: "layout:spring",
+          name: "WebApplication",
+          kind: "spring-boot",
+          command: "java",
+          args: ["example.WebApplication"],
+          params: { mainClass: "example.WebApplication", vmOptions: "" },
+          env: {},
+          cwd: null,
+          detected: false,
+          isTest: false,
+          debugAdapter: "java-debug",
+        },
+      ],
+      editTarget: "layout:spring",
+      loaded: true,
+      editorOpen: true,
+    });
+  });
+
+  const dialog = page.getByRole("dialog", { name: "Run/Debug Configurations", exact: true });
+  const field = dialog.getByRole("textbox", { name: "VM options", exact: true });
+  const completions = page.getByRole("listbox", { name: "VM option completions" });
+  await field.pressSequentially("-Xm");
+  await expect(completions.getByRole("option", { name: "-Xmx", exact: true })).toBeVisible();
+  await field.fill("");
+  await field.pressSequentially("-Dspring.");
+  await expect(completions.getByRole("option", { name: /spring\.application\.name/ })).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(field).toHaveValue("-Dspring.application.name=");
+  await expect(completions).toBeHidden();
+});
+
 async function openComposeConfigurations(page: Page) {
   await page.evaluate(async () => {
     const projectModule = "/src/platform/project.ts";

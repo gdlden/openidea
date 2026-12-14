@@ -92,6 +92,14 @@ export interface RunConfigTypeField {
   loadOptions?(value: string): Promise<ReadonlyArray<{ value: string; label: string; detail?: string }>>;
   /** Values offered while typing (e.g. the scripts of detected configurations). */
   suggestions?(configs: readonly RunConfig[], params: Readonly<Record<string, string>>): string[];
+  /**
+   * Values offered in a list at the caret of a `textarea` (VM options); each replaces the
+   * token at the caret, so the options around it stay as typed.
+   */
+  complete?(
+    text: string,
+    caret: number,
+  ): Promise<readonly RunConfigFieldCompletion[]> | readonly RunConfigFieldCompletion[];
   required?: boolean;
   visible?(params: Readonly<Record<string, string>>): boolean;
   /**
@@ -107,6 +115,18 @@ export interface RunConfigTypeField {
   hint?: string;
   /** A text field holding a path: a button next to it picks a file or a directory (absolute path). */
   browse?: "file" | "directory" | ((params: Readonly<Record<string, string>>) => "file" | "directory");
+}
+
+/** What a field's `complete` offers at the caret. */
+export interface RunConfigFieldCompletion {
+  /** Row text. */
+  label: string;
+  /** Text replacing `replaceStart`…`replaceEnd` (UTF-16 offsets). */
+  insert: string;
+  /** Shown at the row's end: a source-text key, or a file name. */
+  detail?: string;
+  replaceStart: number;
+  replaceEnd: number;
 }
 
 export interface RunConfigFormProps {

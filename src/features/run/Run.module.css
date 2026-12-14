@@ -1888,3 +1888,8 @@ html[data-os="linux"] .formSettings {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* A VM options list: property names are longer than arguments, so the rows get more room. */
+.vmOptionsPopup {
+  min-width: min(460px, 70vw);
+}
