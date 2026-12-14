@@ -147,7 +147,10 @@ jobs:
         with:
           releaseId: ${{ inputs.release_id }}
           tagName: ${{ env.TAG }}
-          args: --target ${{ matrix.target }}
+          # The updater's public key is in the app config, so without the private key Tauri
+          # compiles and bundles, then fails signing the updater artifacts. Leave them out
+          # of builds that cannot be signed (forks, unconfigured repos).
+          args: --target ${{ matrix.target }} --config src-tauri/tauri.unsigned.conf.json
           uploadUpdaterJson: false
       # tauri-action notarizes the .app but not the DMG around it; notarize and
       # staple the DMG too, then replace the uploaded asset.
